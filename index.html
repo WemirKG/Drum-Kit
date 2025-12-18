@@ -1,1 +1,1402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Virtual Drum Kit • AuraPro Ads</title>
+  <style>
+    :root{
+      --bg0:#06070b;
+      --bg1:#0b0f18;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.09);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --line: rgba(255,255,255,.12);
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --glow: 0 0 22px rgba(96,232,255,.35), 0 0 40px rgba(255,62,193,.15);
+      --focus: 0 0 0 3px rgba(96,232,255,.25), 0 0 0 6px rgba(255,62,193,.12);
+      --radius: 18px;
+      --radius2: 14px;
+      --padMin: 74px;
+      --padMax: 118px;
+      --accentA: #60e8ff;
+      --accentB: #ff3ec1;
+      --accentC: #a8ff6a;
+      --warn: #ffcc66;
+      --danger: #ff5263;
+      --ok: #7cffb2;
+      color-scheme: dark;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(96,232,255,.10), transparent 55%),
+        radial-gradient(1000px 600px at 85% 18%, rgba(255,62,193,.10), transparent 55%),
+        radial-gradient(900px 520px at 50% 95%, rgba(168,255,106,.06), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    /* Subtle "studio" texture */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(transparent 0 96%, rgba(255,255,255,.04) 96% 100%),
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.05), transparent 60%),
+        radial-gradient(2px 2px at 65% 30%, rgba(255,255,255,.04), transparent 60%),
+        radial-gradient(2px 2px at 40% 80%, rgba(255,255,255,.03), transparent 60%);
+      opacity:.55;
+      mix-blend-mode:overlay;
+    }
+
+    .app{
+      min-height:100%;
+      display:flex;
+      flex-direction:column;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.22));
+      border-bottom:1px solid var(--line);
+    }
+    .header-inner{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      flex:1;
+      min-width:0;
+    }
+    .brand-badge{
+      width:14px; height:14px;
+      border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, var(--accentA), rgba(96,232,255,.1) 55%, transparent 70%),
+                  radial-gradient(circle at 70% 70%, var(--accentB), rgba(255,62,193,.1) 55%, transparent 70%);
+      box-shadow: 0 0 18px rgba(96,232,255,.35);
+      flex:0 0 auto;
+    }
+    .brand-text{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      min-width:0;
+    }
+    .brand-title{
+      font-weight:800;
+      letter-spacing:.2px;
+      line-height:1.1;
+      font-size:16px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .brand-sub{
+      font-size:12px;
+      color:var(--muted);
+      letter-spacing:.35px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .cta{
+      flex:0 0 auto;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      border-radius: 999px;
+      padding:10px 12px;
+      font-weight:700;
+      font-size:13px;
+      letter-spacing:.2px;
+      cursor:pointer;
+      box-shadow: 0 10px 28px rgba(0,0,0,.22);
+      transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover{ background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18); }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+    .btn:focus-visible{ outline:none; box-shadow: var(--focus), 0 10px 28px rgba(0,0,0,.22); }
+
+    .btn-primary{
+      border-color: rgba(96,232,255,.30);
+      background:
+        linear-gradient(180deg, rgba(96,232,255,.16), rgba(255,62,193,.10));
+      box-shadow: var(--glow), 0 10px 28px rgba(0,0,0,.26);
+    }
+    .btn-primary:hover{
+      background:
+        linear-gradient(180deg, rgba(96,232,255,.20), rgba(255,62,193,.12));
+      border-color: rgba(96,232,255,.42);
+    }
+
+    main{
+      flex:1;
+      display:flex;
+      justify-content:center;
+      padding:16px;
+    }
+
+    .stage{
+      width:min(1100px, 100%);
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .controls{
+      padding:14px 14px 12px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .controls-left, .controls-right{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+
+    .control-group{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding:8px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .dot{
+      width:8px; height:8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.25);
+      box-shadow:none;
+    }
+    .dot.rec{ background: var(--danger); box-shadow: 0 0 14px rgba(255,82,99,.35); }
+    .dot.play{ background: var(--accentA); box-shadow: 0 0 14px rgba(96,232,255,.35); }
+
+    .btn-sm{
+      padding:9px 11px;
+      border-radius: 12px;
+      font-size:13px;
+      font-weight:800;
+    }
+    .btn-danger{
+      border-color: rgba(255,82,99,.35);
+      background: rgba(255,82,99,.12);
+    }
+    .btn-danger:hover{
+      background: rgba(255,82,99,.16);
+      border-color: rgba(255,82,99,.45);
+    }
+    .btn-ok{
+      border-color: rgba(124,255,178,.30);
+      background: rgba(124,255,178,.10);
+    }
+    .btn-ok:hover{
+      background: rgba(124,255,178,.14);
+      border-color: rgba(124,255,178,.40);
+    }
+
+    .toggle{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--muted);
+      font-size:12px;
+      user-select:none;
+    }
+    .switch{
+      width:44px; height:26px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      position:relative;
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+    .switch:focus-visible{ outline:none; box-shadow: var(--focus); }
+    .knob{
+      position:absolute;
+      top:3px; left:3px;
+      width:20px; height:20px;
+      border-radius:999px;
+      background: rgba(255,255,255,.82);
+      box-shadow: 0 8px 20px rgba(0,0,0,.35);
+      transition: transform .14s ease, background .14s ease;
+    }
+    .switch[data-on="true"]{
+      background: linear-gradient(180deg, rgba(96,232,255,.22), rgba(255,62,193,.10));
+      border-color: rgba(96,232,255,.32);
+    }
+    .switch[data-on="true"] .knob{
+      transform: translateX(18px);
+      background: white;
+    }
+
+    .bpm{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--muted);
+      font-size:12px;
+      padding:2px 6px 2px 8px;
+    }
+    input[type="range"]{
+      width:150px;
+      accent-color: var(--accentA);
+    }
+    .bpm strong{ color:var(--text); font-weight:900; }
+
+    .hint{
+      padding:0 14px 14px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+      border-top:1px solid rgba(255,255,255,.07);
+      background: rgba(0,0,0,.16);
+    }
+    .hint kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size:11px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.88);
+    }
+
+    /* Drum kit layout */
+    .kit{
+      padding:16px;
+    }
+    .kit-grid{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(3, minmax(var(--padMin), var(--padMax)));
+      gap:12px;
+      align-items:stretch;
+      justify-items:stretch;
+
+      grid-template-areas:
+        "crash crash ohat ohat ride ride"
+        "chat  chat  snare snare tom  tom"
+        "clap  clap  kick  kick  kick  kick";
+    }
+
+    .pad{
+      position:relative;
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.14);
+      background:
+        radial-gradient(180px 120px at 30% 20%, rgba(255,255,255,.09), transparent 65%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.12));
+      box-shadow: 0 18px 40px rgba(0,0,0,.40);
+      overflow:hidden;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; /* responsive taps without blocking all scroll */
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      padding:12px;
+      min-height:72px;
+    }
+    .pad:before{
+      content:"";
+      position:absolute; inset:-1px;
+      border-radius: inherit;
+      border:1px solid transparent;
+      background:
+        radial-gradient(220px 140px at 20% 10%, rgba(96,232,255,.10), transparent 62%),
+        radial-gradient(220px 140px at 80% 30%, rgba(255,62,193,.08), transparent 62%);
+      opacity:.65;
+      pointer-events:none;
+      mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding:1px;
+    }
+    .pad:focus-visible{ outline:none; box-shadow: var(--focus), 0 18px 40px rgba(0,0,0,.40); }
+    .pad:active{ transform: translateY(1px); }
+
+    .pad .name{
+      font-weight:900;
+      letter-spacing:.4px;
+      font-size:14px;
+      text-transform:uppercase;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      line-height:1.1;
+    }
+    .pad .sub{
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:10px;
+    }
+
+    .keycap{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-weight:900;
+      font-size:12px;
+      padding:6px 8px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.22);
+      color: rgba(255,255,255,.88);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+      min-width: 36px;
+      text-align:center;
+      flex:0 0 auto;
+    }
+
+    /* Pad "LED" accent strip */
+    .led{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height:4px;
+      background: linear-gradient(90deg, rgba(96,232,255,.0), rgba(96,232,255,.55), rgba(255,62,193,.55), rgba(255,62,193,.0));
+      opacity:.55;
+    }
+
+    /* Active feedback */
+    .pad.is-hit{
+      border-color: rgba(96,232,255,.42);
+      box-shadow: 0 0 0 1px rgba(96,232,255,.18), 0 0 18px rgba(96,232,255,.20), 0 0 40px rgba(255,62,193,.10), 0 18px 40px rgba(0,0,0,.40);
+      transform: translateY(1px) scale(.995);
+    }
+    .pulse{
+      position:absolute;
+      inset:-40%;
+      background: radial-gradient(circle at 50% 50%, rgba(96,232,255,.22), transparent 55%);
+      transform: scale(.7);
+      opacity:0;
+      pointer-events:none;
+    }
+    .pad.is-hit .pulse{
+      animation: pulse .14s ease-out forwards;
+    }
+    @keyframes pulse{
+      from{ opacity:.0; transform: scale(.72); }
+      to{ opacity:.75; transform: scale(1.0); }
+    }
+
+    .area-crash{ grid-area: crash; }
+    .area-ride{ grid-area: ride; }
+    .area-ohat{ grid-area: ohat; }
+    .area-chat{ grid-area: chat; }
+    .area-snare{ grid-area: snare; }
+    .area-tom{ grid-area: tom; }
+    .area-clap{ grid-area: clap; }
+    .area-kick{ grid-area: kick; }
+
+    .badge{
+      font-size:11px;
+      color: rgba(255,255,255,.84);
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      letter-spacing:.2px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,0,0,.62);
+      z-index:50;
+      padding:18px;
+    }
+    .modal-backdrop[data-open="true"]{ display:flex; }
+    .modal{
+      width:min(720px, 100%);
+      border-radius: 20px;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.22));
+      box-shadow: 0 28px 80px rgba(0,0,0,.6);
+      overflow:hidden;
+    }
+    .modal header{
+      position:relative;
+      top:auto;
+      background: transparent;
+      border:0;
+      backdrop-filter:none;
+    }
+    .modal-top{
+      padding:16px 16px 0;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .modal h2{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .modal .content{
+      padding:14px 16px 16px;
+      color: rgba(255,255,255,.84);
+      font-size:13px;
+      line-height:1.45;
+    }
+    .modal .grid{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .card{
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      padding:12px;
+    }
+    .card strong{ color:var(--text); }
+    .modal .actions{
+      padding:0 16px 16px;
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+    }
+
+    footer{
+      padding:16px;
+      color: rgba(255,255,255,.62);
+      font-size:12px;
+      text-align:center;
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 720px){
+      .header-inner{ padding:12px 12px; }
+      .brand-title{ font-size:15px; }
+      .btn{ padding:10px 11px; }
+      input[type="range"]{ width:120px; }
+      .kit{ padding:14px; }
+      .kit-grid{
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, minmax(var(--padMin), 108px));
+        grid-template-areas:
+          "crash crash ride ride"
+          "ohat  ohat  chat chat"
+          "snare snare tom  tom"
+          "clap  clap  kick kick";
+      }
+      .pad .name{ font-size:13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .btn, .knob, .pad, .pulse{ transition:none !important; animation:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-inner">
+        <div class="brand" aria-label="AuraPro Ads branding">
+          <div class="brand-badge" aria-hidden="true"></div>
+          <div class="brand-text">
+            <div class="brand-title">AuraPro Ads</div>
+            <div class="brand-sub">Create. Record. Replay.</div>
+          </div>
+        </div>
+
+        <div class="cta">
+          <button id="ctaBtn" class="btn btn-primary" type="button">
+            Get a Cinematic Ad for Your Beat
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="stage">
+        <section class="panel" aria-label="Recorder and performance controls">
+          <div class="controls">
+            <div class="controls-left">
+              <div class="control-group" role="group" aria-label="Recording controls">
+                <button id="recordBtn" class="btn btn-sm btn-ok" type="button">Record</button>
+                <button id="stopBtn" class="btn btn-sm btn-danger" type="button">Stop</button>
+                <button id="playBtn" class="btn btn-sm" type="button">Play</button>
+                <button id="clearBtn" class="btn btn-sm" type="button">Clear</button>
+              </div>
+
+              <div class="pill" aria-live="polite" aria-atomic="true" id="statusPill">
+                <span class="dot" id="statusDot" aria-hidden="true"></span>
+                <span id="statusText">Ready</span>
+                <span aria-hidden="true">•</span>
+                <span id="statsText">0 hits</span>
+              </div>
+            </div>
+
+            <div class="controls-right">
+              <div class="control-group" role="group" aria-label="Loop and metronome controls">
+                <div class="toggle">
+                  <button id="loopSwitch" class="switch" type="button" role="switch" aria-checked="false" data-on="false" aria-label="Loop playback">
+                    <span class="knob" aria-hidden="true"></span>
+                  </button>
+                  <span>Loop</span>
+                </div>
+
+                <div class="toggle">
+                  <button id="metroSwitch" class="switch" type="button" role="switch" aria-checked="false" data-on="false" aria-label="Metronome">
+                    <span class="knob" aria-hidden="true"></span>
+                  </button>
+                  <span>Metronome</span>
+                </div>
+
+                <div class="bpm" aria-label="Tempo">
+                  <span>BPM</span>
+                  <input id="bpm" type="range" min="60" max="180" value="120" step="1" aria-label="BPM slider" />
+                  <strong id="bpmVal">120</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hint">
+            Play by tapping pads or pressing keys:
+            <kbd>A</kbd> Kick,
+            <kbd>S</kbd> Snare,
+            <kbd>D</kbd> Closed Hat,
+            <kbd>F</kbd> Open Hat,
+            <kbd>J</kbd> Clap,
+            <kbd>K</kbd> Tom,
+            <kbd>L</kbd> Crash,
+            <kbd>;</kbd> Ride.
+            Tip: First tap unlocks audio on mobile.
+          </div>
+        </section>
+
+        <section class="panel kit" aria-label="Virtual Drum Kit pads">
+          <div class="kit-grid" id="kitGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer>Powered by AuraPro Ads • Virtual Drum Kit Demo</footer>
+
+    <!-- Modal -->
+    <div class="modal-backdrop" id="modalBackdrop" data-open="false" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-top">
+          <div>
+            <h2 id="modalTitle">AuraPro Ads • Cinematic Video Ads for Artists & Brands</h2>
+            <div style="color:rgba(255,255,255,.65); font-size:12px; margin-top:4px;">
+              Quick overview (no external links needed)
+            </div>
+          </div>
+          <button id="closeModalX" class="btn btn-sm" type="button" aria-label="Close dialog">Close</button>
+        </div>
+        <div class="content">
+          AuraPro Ads helps creators and businesses turn sound, rhythm, and brand identity into short, cinematic video ads.
+          Bring your beat, concept, and vibe—get a polished promo that feels premium and modern.
+
+          <div class="grid" aria-label="Services">
+            <div class="card">
+              <strong>What you get</strong><br/>
+              Studio-style visuals, punchy cuts, and multiple export formats sized for social and web.
+            </div>
+            <div class="card">
+              <strong>Perfect for</strong><br/>
+              Producers, event promoters, dance teams, local brands, and anyone launching a moment.
+            </div>
+            <div class="card">
+              <strong>Workflow</strong><br/>
+              You submit details → we generate concepts → you pick the direction → we deliver.
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="closeModalBtn" class="btn btn-primary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*********************************************************************
+     * Analytics placeholder (no external requests)
+     *********************************************************************/
+    function track(eventName, data) {
+      console.log("[track]", eventName, data || {});
+      // Placeholder: wire to your analytics later (no network calls here).
+    }
+
+    /*********************************************************************
+     * Drum definition + UI rendering
+     *********************************************************************/
+    const PADS = [
+      { id: "crash", name: "Crash", key: "l", keyLabel: "L", area: "area-crash", badge: "Cymbal" },
+      { id: "ohat",  name: "Open Hat", key: "f", keyLabel: "F", area: "area-ohat",  badge: "Hat" },
+      { id: "ride",  name: "Ride",  key: ";", keyLabel: ";", area: "area-ride",  badge: "Cymbal" },
+      { id: "chat",  name: "Closed Hat", key: "d", keyLabel: "D", area: "area-chat", badge: "Hat" },
+      { id: "snare", name: "Snare", key: "s", keyLabel: "S", area: "area-snare", badge: "Drum" },
+      { id: "tom",   name: "Tom",   key: "k", keyLabel: "K", area: "area-tom",   badge: "Drum" },
+      { id: "clap",  name: "Clap",  key: "j", keyLabel: "J", area: "area-clap",  badge: "FX" },
+      { id: "kick",  name: "Kick",  key: "a", keyLabel: "A", area: "area-kick",  badge: "Bass" },
+    ];
+
+    const kitGrid = document.getElementById("kitGrid");
+
+    const padElsById = new Map();
+    const keyToPadId = new Map(PADS.map(p => [p.key, p.id]));
+    // Common semicolon variants on different keyboard layouts:
+    keyToPadId.set(":", "ride");
+
+    function renderPads() {
+      kitGrid.innerHTML = "";
+      for (const p of PADS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pad ${p.area}`;
+        btn.setAttribute("data-pad", p.id);
+        btn.setAttribute("aria-label", `${p.name} pad. Key ${p.keyLabel}`);
+        btn.innerHTML = `
+          <div class="pulse" aria-hidden="true"></div>
+          <div class="name">
+            <span>${p.name}</span>
+            <span class="badge" aria-hidden="true">${p.badge}</span>
+          </div>
+          <div class="sub">
+            <span>Tap / Click</span>
+            <span class="keycap" aria-hidden="true">${p.keyLabel}</span>
+          </div>
+          <div class="led" aria-hidden="true"></div>
+        `;
+
+        // Pointer-first: low latency + prevents mobile "double trigger" by not relying on click.
+        btn.addEventListener("pointerdown", (e) => {
+          // Avoid extra gestures (and reduce accidental double triggers on mobile)
+          e.preventDefault();
+          e.stopPropagation();
+          unlockAudio();
+          hitPad(p.id, "pointer");
+        }, { passive: false });
+
+        // Keyboard activation for accessibility when pad is focused (Enter / Space).
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            unlockAudio();
+            hitPad(p.id, "keyboard");
+          }
+        });
+
+        kitGrid.appendChild(btn);
+        padElsById.set(p.id, btn);
+      }
+    }
+
+    function flashPad(padId) {
+      const el = padElsById.get(padId);
+      if (!el) return;
+      el.classList.add("is-hit");
+      window.setTimeout(() => el.classList.remove("is-hit"), 120);
+    }
+
+    renderPads();
+
+    /*********************************************************************
+     * Audio Engine (Standalone Web Audio synth drums; no external assets)
+     *********************************************************************/
+    let audioCtx = null;
+    let master = null;
+    let liveBus = null;
+    let playBus = null;
+    let comp = null;
+    let noiseBuffer = null;
+
+    function initAudio() {
+      if (audioCtx) return;
+
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext({ latencyHint: "interactive" });
+
+      // Master chain: live/play -> compressor -> master gain -> destination
+      liveBus = audioCtx.createGain();
+      playBus = audioCtx.createGain();
+      liveBus.gain.value = 1.0;
+      playBus.gain.value = 1.0;
+
+      const mix = audioCtx.createGain();
+      mix.gain.value = 1.0;
+      liveBus.connect(mix);
+      playBus.connect(mix);
+
+      comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -18;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.13;
+
+      master = audioCtx.createGain();
+      master.gain.value = 0.95;
+
+      mix.connect(comp);
+      comp.connect(master);
+      master.connect(audioCtx.destination);
+
+      noiseBuffer = createNoiseBuffer(audioCtx);
+
+      // Tiny keep-alive / unlock helper: silent tick (some mobile browsers)
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      g.gain.value = 0.00001;
+      osc.connect(g).connect(master);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.02);
+    }
+
+    function unlockAudio() {
+      initAudio();
+      if (!audioCtx) return;
+      if (audioCtx.state !== "running") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function createNoiseBuffer(ctx) {
+      const seconds = 2.0;
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+      return buffer;
+    }
+
+    function env(gainParam, t, a, d, peak=1.0, floor=0.0001) {
+      // a/d in seconds
+      gainParam.cancelScheduledValues(t);
+      gainParam.setValueAtTime(floor, t);
+      gainParam.exponentialRampToValueAtTime(Math.max(peak, floor), t + Math.max(0.001, a));
+      gainParam.exponentialRampToValueAtTime(floor, t + Math.max(0.002, a + d));
+    }
+
+    function noiseSource(t) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+      src.start(t);
+      return src;
+    }
+
+    function drumKick(t, dest) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(150, t);
+      osc.frequency.exponentialRampToValueAtTime(55, t + 0.09);
+      env(g.gain, t, 0.002, 0.28, 1.0);
+      osc.connect(g).connect(dest);
+      osc.start(t);
+      osc.stop(t + 0.35);
+    }
+
+    function drumSnare(t, dest) {
+      // Noise burst
+      const n = noiseSource(t);
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(900, t);
+
+      const ng = audioCtx.createGain();
+      env(ng.gain, t, 0.001, 0.14, 0.65);
+
+      n.connect(hp).connect(ng).connect(dest);
+      n.stop(t + 0.20);
+
+      // Tone body
+      const osc = audioCtx.createOscillator();
+      const tg = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190, t);
+      env(tg.gain, t, 0.001, 0.10, 0.20);
+      osc.connect(tg).connect(dest);
+      osc.start(t);
+      osc.stop(t + 0.14);
+    }
+
+    function drumClosedHat(t, dest) {
+      const n = noiseSource(t);
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(6500, t);
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(9000, t);
+      bp.Q.setValueAtTime(0.8, t);
+
+      const g = audioCtx.createGain();
+      env(g.gain, t, 0.001, 0.05, 0.35);
+
+      n.connect(hp).connect(bp).connect(g).connect(dest);
+      n.stop(t + 0.10);
+    }
+
+    function drumOpenHat(t, dest) {
+      const n = noiseSource(t);
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(5200, t);
+
+      const g = audioCtx.createGain();
+      env(g.gain, t, 0.001, 0.34, 0.32);
+
+      n.connect(hp).connect(g).connect(dest);
+      n.stop(t + 0.50);
+    }
+
+    function drumClap(t, dest) {
+      // 3 short noise bursts for a "clap" feel
+      const offsets = [0.0, 0.015, 0.030];
+      for (let i = 0; i < offsets.length; i++) {
+        const tt = t + offsets[i];
+        const n = noiseSource(tt);
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(2200, tt);
+        bp.Q.setValueAtTime(0.9, tt);
+
+        const g = audioCtx.createGain();
+        env(g.gain, tt, 0.001, 0.06, 0.32);
+
+        n.connect(bp).connect(g).connect(dest);
+        n.stop(tt + 0.12);
+      }
+    }
+
+    function drumTom(t, dest) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(210, t);
+      osc.frequency.exponentialRampToValueAtTime(120, t + 0.12);
+      env(g.gain, t, 0.002, 0.22, 0.55);
+      osc.connect(g).connect(dest);
+      osc.start(t);
+      osc.stop(t + 0.28);
+    }
+
+    function drumCrash(t, dest) {
+      const n = noiseSource(t);
+
+      const bp1 = audioCtx.createBiquadFilter();
+      bp1.type = "bandpass";
+      bp1.frequency.setValueAtTime(6000, t);
+      bp1.Q.setValueAtTime(0.7, t);
+
+      const bp2 = audioCtx.createBiquadFilter();
+      bp2.type = "bandpass";
+      bp2.frequency.setValueAtTime(9000, t);
+      bp2.Q.setValueAtTime(0.8, t);
+
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(2500, t);
+
+      const g = audioCtx.createGain();
+      env(g.gain, t, 0.002, 1.10, 0.38);
+
+      // Parallel-ish: chain adds a pleasant smear
+      n.connect(hp).connect(bp1).connect(bp2).connect(g).connect(dest);
+      n.stop(t + 1.40);
+    }
+
+    function drumRide(t, dest) {
+      // Metallic partials + subtle noise
+      const base = 420;
+      const ratios = [1.0, 1.46, 2.12];
+      for (const r of ratios) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(base * r, t);
+        env(g.gain, t, 0.002, 0.85, 0.06);
+        osc.connect(g).connect(dest);
+        osc.start(t);
+        osc.stop(t + 0.95);
+      }
+
+      const n = noiseSource(t);
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(7000, t);
+      const g = audioCtx.createGain();
+      env(g.gain, t, 0.001, 0.60, 0.06);
+      n.connect(hp).connect(g).connect(dest);
+      n.stop(t + 0.75);
+    }
+
+    function metroClick(t, dest, accent=false) {
+      // Short, crisp click; slight accent on downbeat
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(accent ? 1400 : 1000, t);
+      env(g.gain, t, 0.001, 0.035, accent ? 0.20 : 0.14);
+      osc.connect(g).connect(dest);
+      osc.start(t);
+      osc.stop(t + 0.06);
+    }
+
+    function triggerSound(padId, time, bus="live") {
+      if (!audioCtx) initAudio();
+      const dest = (bus === "play") ? playBus : liveBus;
+
+      switch (padId) {
+        case "kick":  drumKick(time, dest); break;
+        case "snare": drumSnare(time, dest); break;
+        case "chat":  drumClosedHat(time, dest); break;
+        case "ohat":  drumOpenHat(time, dest); break;
+        case "clap":  drumClap(time, dest); break;
+        case "tom":   drumTom(time, dest); break;
+        case "crash": drumCrash(time, dest); break;
+        case "ride":  drumRide(time, dest); break;
+      }
+    }
+
+    /*********************************************************************
+     * Recording + Playback (event + timestamp capture)
+     *********************************************************************/
+    const recordBtn = document.getElementById("recordBtn");
+    const stopBtn   = document.getElementById("stopBtn");
+    const playBtn   = document.getElementById("playBtn");
+    const clearBtn  = document.getElementById("clearBtn");
+
+    const loopSwitch  = document.getElementById("loopSwitch");
+    const metroSwitch = document.getElementById("metroSwitch");
+    const bpmRange    = document.getElementById("bpm");
+    const bpmVal      = document.getElementById("bpmVal");
+
+    const statusDot  = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const statsText  = document.getElementById("statsText");
+
+    const state = {
+      recording: false,
+      playing: false,
+      loop: false,
+      metronome: false,
+      bpm: 120
+    };
+
+    let recorded = [];            // { padId, tMs }
+    let recordStartPerf = 0;
+
+    // Playback control
+    let playbackToken = 0;
+    let playbackEndTimer = null;
+
+    // Metronome timer for live (simple; optional feature)
+    let metroTimer = null;
+
+    function setStatus(mode, text) {
+      statusText.textContent = text;
+      statusDot.classList.remove("rec", "play");
+      if (mode === "rec") statusDot.classList.add("rec");
+      if (mode === "play") statusDot.classList.add("play");
+    }
+
+    function updateStats() {
+      const hits = recorded.length;
+      let ms = 0;
+      if (hits) ms = Math.max(...recorded.map(e => e.tMs));
+      const secs = (ms / 1000).toFixed(2);
+      statsText.textContent = hits ? `${hits} hits • ${secs}s` : "0 hits";
+    }
+
+    function startRecording() {
+      unlockAudio();
+
+      recorded = [];
+      recordStartPerf = performance.now();
+      state.recording = true;
+
+      setStatus("rec", "Recording…");
+      updateStats();
+
+      track("record_start", { bpm: state.bpm, metronome: state.metronome });
+
+      if (state.metronome) startMetronomeLive();
+    }
+
+    function stopRecording() {
+      if (!state.recording) return;
+      state.recording = false;
+
+      setStatus(state.playing ? "play" : "idle", state.playing ? "Playing…" : "Ready");
+      updateStats();
+
+      track("record_stop", { hits: recorded.length });
+
+      stopMetronomeLive();
+    }
+
+    function clearRecording() {
+      recorded = [];
+      updateStats();
+      track("record_clear", {});
+    }
+
+    function stopPlayback(userInitiated=true) {
+      if (!state.playing) return;
+      state.playing = false;
+      playbackToken++;
+
+      if (playbackEndTimer) {
+        clearTimeout(playbackEndTimer);
+        playbackEndTimer = null;
+      }
+
+      // Mute playback bus quickly so already-scheduled nodes are silenced.
+      if (audioCtx && playBus) {
+        const now = audioCtx.currentTime;
+        playBus.gain.cancelScheduledValues(now);
+        playBus.gain.setTargetAtTime(0.0001, now, 0.01);
+        // restore for next playback
+        setTimeout(() => {
+          if (!state.playing && audioCtx && playBus) {
+            playBus.gain.setValueAtTime(1.0, audioCtx.currentTime);
+          }
+        }, 90);
+      }
+
+      setStatus(state.recording ? "rec" : "idle", state.recording ? "Recording…" : "Ready");
+
+      if (userInitiated) track("playback_stop", {});
+    }
+
+    function playRecording() {
+      unlockAudio();
+      if (!recorded.length) return;
+
+      // If already playing, restart cleanly
+      if (state.playing) stopPlayback(false);
+
+      state.playing = true;
+      setStatus("play", "Playing…");
+
+      const token = ++playbackToken;
+
+      // Ensure play bus is audible
+      if (audioCtx && playBus) {
+        playBus.gain.cancelScheduledValues(audioCtx.currentTime);
+        playBus.gain.setValueAtTime(1.0, audioCtx.currentTime);
+      }
+
+      const startAt = audioCtx.currentTime + 0.05; // tiny lookahead for stable scheduling
+
+      // Schedule hits + visuals
+      for (const ev of recorded) {
+        const t = startAt + ev.tMs / 1000;
+        triggerSound(ev.padId, t, "play");
+        scheduleVisual(ev.padId, t, token);
+      }
+
+      // Optional: schedule metronome clicks (more stable than setInterval)
+      if (state.metronome) {
+        const endAt = startAt + (Math.max(...recorded.map(e => e.tMs)) / 1000) + 0.6;
+        scheduleMetronomeRange(startAt, endAt, token);
+      }
+
+      const durationMs = Math.max(...recorded.map(e => e.tMs));
+      const endDelayMs = (durationMs / 1000 + 0.65) * 1000;
+
+      track("playback_start", { hits: recorded.length, loop: state.loop });
+
+      playbackEndTimer = setTimeout(() => {
+        if (playbackToken !== token) return;
+        if (state.loop) {
+          playRecording();
+        } else {
+          state.playing = false;
+          setStatus(state.recording ? "rec" : "idle", state.recording ? "Recording…" : "Ready");
+          track("playback_end", {});
+        }
+      }, Math.max(0, endDelayMs));
+    }
+
+    function scheduleVisual(padId, audioTime, token) {
+      const delayMs = Math.max(0, (audioTime - audioCtx.currentTime) * 1000);
+      setTimeout(() => {
+        if (playbackToken !== token && token !== playbackToken) return;
+        flashPad(padId);
+      }, delayMs);
+    }
+
+    function hitPad(padId, source) {
+      // Visual + audio now
+      flashPad(padId);
+
+      const t = audioCtx ? audioCtx.currentTime : 0;
+      triggerSound(padId, t, "live");
+
+      track("pad_hit", { padId, source });
+
+      // Record hit with timestamp (ms from record start)
+      if (state.recording) {
+        const now = performance.now();
+        recorded.push({ padId, tMs: now - recordStartPerf });
+        updateStats();
+      }
+    }
+
+    /*********************************************************************
+     * Metronome (Optional)
+     * - Live mode: setInterval (good enough for practice)
+     * - Playback mode: schedule in AudioContext time for tighter sync
+     *********************************************************************/
+    function startMetronomeLive() {
+      stopMetronomeLive();
+      if (!audioCtx) initAudio();
+
+      const beatMs = 60000 / state.bpm;
+      let beatCount = 0;
+
+      // Start on next small boundary
+      metroTimer = setInterval(() => {
+        if (!audioCtx) return;
+        const accent = (beatCount % 4) === 0;
+        metroClick(audioCtx.currentTime, liveBus, accent);
+        beatCount++;
+      }, beatMs);
+    }
+
+    function stopMetronomeLive() {
+      if (metroTimer) {
+        clearInterval(metroTimer);
+        metroTimer = null;
+      }
+    }
+
+    function scheduleMetronomeRange(startAt, endAt, token) {
+      if (!audioCtx) return;
+      const beat = 60 / state.bpm;
+      let t = startAt;
+      let i = 0;
+      while (t < endAt) {
+        // Tie metronome to playback bus so Stop can mute it immediately.
+        metroClick(t, playBus, (i % 4) === 0);
+        t += beat;
+        i++;
+        // Safety: avoid infinite loop if bpm is broken
+        if (i > 1024) break;
+      }
+    }
+
+    /*********************************************************************
+     * Control wiring
+     *********************************************************************/
+    recordBtn.addEventListener("click", () => {
+      unlockAudio();
+      if (state.playing) stopPlayback(false);
+      if (!state.recording) startRecording();
+    });
+
+    stopBtn.addEventListener("click", () => {
+      unlockAudio();
+      if (state.recording) stopRecording();
+      if (state.playing) stopPlayback(true);
+      track("stop_pressed", {});
+    });
+
+    playBtn.addEventListener("click", () => {
+      unlockAudio();
+      if (state.recording) stopRecording();
+      playRecording();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (state.recording) stopRecording();
+      if (state.playing) stopPlayback(false);
+      clearRecording();
+    });
+
+    function toggleSwitch(el, key) {
+      const on = el.getAttribute("data-on") === "true";
+      const next = !on;
+      el.setAttribute("data-on", String(next));
+      el.setAttribute("aria-checked", String(next));
+      state[key] = next;
+      return next;
+    }
+
+    loopSwitch.addEventListener("click", () => {
+      unlockAudio();
+      const on = toggleSwitch(loopSwitch, "loop");
+      track("loop_toggle", { on });
+    });
+    loopSwitch.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); loopSwitch.click(); }
+    });
+
+    metroSwitch.addEventListener("click", () => {
+      unlockAudio();
+      const on = toggleSwitch(metroSwitch, "metronome");
+      track("metronome_toggle", { on });
+
+      // Only start live metronome if recording is active
+      if (state.recording) {
+        if (on) startMetronomeLive();
+        else stopMetronomeLive();
+      }
+    });
+    metroSwitch.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); metroSwitch.click(); }
+    });
+
+    bpmRange.addEventListener("input", () => {
+      state.bpm = Number(bpmRange.value) || 120;
+      bpmVal.textContent = String(state.bpm);
+      track("bpm_change", { bpm: state.bpm });
+
+      // If live metronome is running, restart with new tempo
+      if (state.recording && state.metronome) startMetronomeLive();
+    });
+
+    /*********************************************************************
+     * Keyboard mapping (global)
+     *********************************************************************/
+    window.addEventListener("keydown", (e) => {
+      // Ignore repeats and typing contexts
+      if (e.repeat) return;
+
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      const isTypingContext = (tag === "input" || tag === "textarea" || e.target?.isContentEditable);
+      if (isTypingContext) return;
+
+      const k = (e.key || "").toLowerCase();
+      const padId = keyToPadId.get(k);
+      if (!padId) return;
+
+      unlockAudio();
+      e.preventDefault();
+      hitPad(padId, "keyboard_global");
+    }, { passive: false });
+
+    /*********************************************************************
+     * AuraPro Ads CTA Modal
+     *********************************************************************/
+    const ctaBtn = document.getElementById("ctaBtn");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const closeModalX = document.getElementById("closeModalX");
+
+    let lastFocus = null;
+
+    function openModal() {
+      lastFocus = document.activeElement;
+      modalBackdrop.setAttribute("data-open", "true");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+      track("cta_open", {});
+      // Focus first close control for accessibility
+      setTimeout(() => closeModalX.focus(), 0);
+    }
+
+    function closeModal() {
+      modalBackdrop.setAttribute("data-open", "false");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      track("cta_close", {});
+      if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    }
+
+    ctaBtn.addEventListener("click", () => {
+      unlockAudio();
+      openModal();
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    closeModalX.addEventListener("click", closeModal);
+
+    modalBackdrop.addEventListener("pointerdown", (e) => {
+      // Close if user taps outside the dialog
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (modalBackdrop.getAttribute("data-open") === "true" && e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+
+    /*********************************************************************
+     * Initial status
+     *********************************************************************/
+    function refreshStatus() {
+      if (state.recording) setStatus("rec", "Recording…");
+      else if (state.playing) setStatus("play", "Playing…");
+      else setStatus("idle", "Ready");
+      updateStats();
+    }
+    refreshStatus();
+  </script>
+</body>
+</html>
 
